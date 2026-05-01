@@ -10,7 +10,6 @@ The AI Teacher project is an AI-powered interactive classroom assistant designed
 - Speech Recognition: Supports voice input for a hands-free interaction flow.
 - Text-to-Speech Output: Speaks AI responses sentence by sentence using pyttsx3.
 - Hand Raise Pause Control: Detects raised hand gesture and pauses speech automatically.
-- Resume on Hand Lower: Continues explanation when hand is lowered.
 - User Authentication: Secure login and registration workflow.
 - Response History: Stores previous interactions for continuity.
 - Multi-hand detection support in live camera stream.
@@ -18,7 +17,6 @@ The AI Teacher project is an AI-powered interactive classroom assistant designed
 - Debounce and cooldown logic to reduce false gesture triggers.
 - Gesture confidence and frame-stability improvements.
 - Improved project cleanup for GitHub-ready structure.
-- Professional README and setup documentation.
 
 ## Project Structure
 
@@ -79,30 +77,6 @@ Create a `.env` file from `.env.example` and set your API key:
 GENAI_API_KEY=your_gemini_api_key_here
 ```
 
-### 5) Local Users File
-
-Create `users.csv` using `users.example.csv` format, or register users from the app UI.
-
-## Run the Application
-
-### Web Application
-
-```bash
-python app.py
-```
-
-Open in browser:
-
-`http://127.0.0.1:5000`
-
-### Standalone Computer Vision Inference
-
-```bash
-python hand_detection.py
-```
-
-Press `q` to exit the OpenCV window.
-
 ## Usage
 
 - Login: Use the login page to authenticate.
@@ -110,16 +84,3 @@ Press `q` to exit the OpenCV window.
 - Raise Hand: Raise hand to pause speech during explanation.
 - Continue Learning: Lower hand or use continue flow to resume.
 - View History: Access previous question-response interactions.
-
-## Gesture Methodology
-
-- Landmark 8: Index finger tip
-- Landmark 0: Wrist
-- Hand Raised Condition: `index_tip.y < wrist.y - margin`
-- Coordinate System Note: y-value increases downward in image space
-
-## Notes
-
-- Do not commit `.env` and `users.csv`.
-- Runtime files such as `responses_*.csv` are ignored by `.gitignore`.
-- This project is optimized for a Computer Vision capstone demo and presentation.
