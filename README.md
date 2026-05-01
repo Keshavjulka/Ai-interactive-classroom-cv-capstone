@@ -13,9 +13,6 @@ The AI Teacher project is an AI-powered interactive classroom assistant designed
 - Resume on Hand Lower: Continues explanation when hand is lowered.
 - User Authentication: Secure login and registration workflow.
 - Response History: Stores previous interactions for continuity.
-
-## New Features
-
 - Multi-hand detection support in live camera stream.
 - Real-time bounding box overlay with labels on web UI.
 - Debounce and cooldown logic to reduce false gesture triggers.
