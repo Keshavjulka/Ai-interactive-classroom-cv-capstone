@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Interactive Classroom</title>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script defer src="{{ url_for('static', filename='script.js') }}"></script>
+    <style>
+        body { 
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f9f9f9;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4481eb 0%, #04befe 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 100;
+        }
+        
+        .logo {
+            font-weight: 700;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+            font-size: 1.8rem;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: white;
+            color: #4481eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: 600;
+            border: 2px solid white;
+        }
+        
+        .user-name {
+            margin-right: 15px;
+        }
+        
+        .logout-btn {
+            background-color: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .logout-btn:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .main-content {
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .camera-wrapper {
+            width: 60%;
+            margin: 0 auto 20px;
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        #camera-feed {
+            width: 100%;
+            display: block;
+        }
+
+        #camera-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        #response { 
+            margin-top: 20px; 
+            font-size: 18px; 
+            color: #333;
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            max-width: 800px;
+            margin: 20px auto;
+            text-align: left;
+            line-height: 1.6;
+        }
+        
+        .button-row { 
+            margin: 15px 0;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        button { 
+            padding: 12px 24px; 
+            font-size: 16px;
+            font-family: 'Poppins', sans-serif;
+            border: none;
+            border-radius: 50px;
+            background-color: #4481eb;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(73, 129, 235, 0.3);
+        }
+        
+        button i {
+            margin-right: 8px;
+        }
+        
+        button:hover {
+            background-color: #2d6ad9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(73, 129, 235, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0px);
+        }
+        
+        #history-container { 
+            max-width: 800px; 
+            margin: 20px auto; 
+            display: none; 
+            text-align: left;
+            border-radius: 10px;
+            overflow: hidden;
+            background-color: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        #history-container h2 {
+            background-color: #4481eb;
+            color: white;
+            padding: 15px 20px;
+            margin: 0;
+        }
+        
+        #history-content {
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .history-query {
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .history-response {
+            color: #0066cc;
+            margin-top: 8px;
+        }
+        
+        .history-timestamp {
+            color: #777;
+            font-size: 0.8em;
+            font-style: italic;
+            margin-bottom: 5px;
+        }
+        
+        .hand-raised {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding-left: 15px;
+        }
+        
+        /* Role badge styles */
+        .role-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            margin-left: 10px;
+            font-weight: 500;
+        }
+        
+        .role-student {
+            background-color: #e3f2fd;
+            color: #0d47a1;
+        }
+        
+        .role-teacher {
+            background-color: #e8f5e9;
+            color: #1b5e20;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <i class="fas fa-graduation-cap"></i>
+            AI Interactive Classroom
+        </div>
+        
+        <div class="user-info">
+            <div class="user-avatar">
+                {{ user.username[0].upper() }}
+            </div>
+            <div class="user-name">
+                {{ user.username }}
+                {% if user.role == 'teacher' %}
+                <span class="role-badge role-teacher">Teacher</span>
+                {% else %}
+                <span class="role-badge role-student">Student</span>
+                {% endif %}
+            </div>
+            <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <h1>Welcome to AI Interactive Classroom</h1>
+        <p>Ask questions using your voice or raise your hand during explanations to pause and ask!</p>
+        
+        <div class="camera-wrapper">
+            <video id="camera-feed" autoplay playsinline></video>
+            <canvas id="camera-overlay"></canvas>
+        </div>
+        
+        <div class="button-row">
+            <button id="start-button"><i class="fas fa-microphone"></i> Start Conversation</button>
+            <button id="history-button"><i class="fas fa-history"></i> View History</button>
+        </div>
+
+        <div id="response"></div>
+        
+        <div id="history-container">
+            <h2>Conversation History</h2>
+            <div id="history-content"></div>
+        </div>
+    </div>
+
+</body>
+</html>
+

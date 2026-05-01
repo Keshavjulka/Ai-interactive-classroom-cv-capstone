@@ -1,0 +1,9 @@
+Flask
+speechrecognition
+pyttsx3
+opencv-python
+mediapipe
+google-generativeai
+numpy
+pandas
+python-dotenv
